@@ -65,4 +65,18 @@
     padding: 2px 6px;
     font-size: var(--font-size-label-sm);
   }
+
+  .planner-tablist {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .planner-tab {
+    flex: 1 1 auto;
+    padding: 4px 6px;
+    font-size: var(--font-size-label-sm);
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
 }

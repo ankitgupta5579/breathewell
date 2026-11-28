@@ -48,11 +48,12 @@
 .location-aqi-pill {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-xs);
+  row-gap: 2px;
   min-height: 48px;
-  height: 48px;
   box-sizing: border-box;
-  padding: 0 var(--space-md);
+  padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-pill);
   background: var(--color-canvas);
   border: 1px solid var(--color-border);
@@ -72,7 +73,8 @@
 
 .pill-location-name {
   font-weight: var(--font-weight-semibold);
-  max-width: 220px;
+  min-width: 0;
+  max-width: min(220px, 100%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

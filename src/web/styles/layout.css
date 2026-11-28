@@ -38,6 +38,12 @@ div[id='success-banner'] {
   .container {
     padding: 0 2rem;
   }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding: 0 3rem;
+  }
 
   .planner-top-row {
     flex-direction: row;
@@ -59,11 +65,5 @@ div[id='success-banner'] {
     display: flex;
     align-items: center;
     min-height: 48px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .container {
-    padding: 0 3rem;
   }
 }
