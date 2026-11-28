@@ -130,3 +130,17 @@
   color: var(--color-ink-muted);
   margin: 0;
 }
+
+.disabled-hint.is-error,
+.search-hint.is-error {
+  color: var(--color-alert-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.fieldset-group.is-invalid .form-legend {
+  color: var(--color-alert-text);
+}
+
+.fieldset-group.is-invalid .chip-label {
+  border-color: var(--color-alert-text);
+}

@@ -108,6 +108,7 @@ function buildChipGroup({
   defaultSelected,
 }: ChipGroupOptions): HTMLElement {
   const fieldset = createElement('fieldset', 'form-group', 'fieldset-group');
+  fieldset.dataset['field'] = name;
   const legend = createElement('legend', 'form-legend');
   setText(legend, legendText);
   fieldset.appendChild(legend);

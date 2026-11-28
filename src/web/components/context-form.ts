@@ -4,7 +4,12 @@ import type { UserContext } from '@shared/types.js';
 import { createElement, getElement, setText } from '../utils/dom.js';
 
 import { createButton, setButtonText } from './button.js';
-import { parseContextFormData, setupHealthConditionsExclusive } from './context-form-helpers.js';
+import {
+  handleFieldValidationChange,
+  parseContextFormData,
+  setupHealthConditionsExclusive,
+  showFormValidationFeedback,
+} from './context-form-helpers.js';
 import {
   CHILD_AGE_OPTIONS,
   COMMUTE_MODE_OPTIONS,
@@ -53,12 +58,21 @@ export function initContextForm(onSubmit: ContextCallback): void {
     }
     const result = parseContextFormData(form);
     if (!result.success) {
-      if (formState.disabledHintEl) {
-        setText(formState.disabledHintEl, result.error);
-      }
+      showFormValidationFeedback(
+        form,
+        formState.disabledHintEl,
+        result.error,
+        result.missingFields,
+      );
       return;
     }
+    formState.disabledHintEl?.classList.remove('is-error');
     onSubmit(result.data);
+  });
+  form.addEventListener('change', (e: Event) => {
+    handleFieldValidationChange(form, formState.disabledHintEl, e.target, () => {
+      updateSubmitButtonState(form);
+    });
   });
 
   container.appendChild(form);
@@ -102,6 +116,7 @@ function updateSubmitButtonState(form: HTMLFormElement): void {
   if (!formState.submitButtonEl || !formState.disabledHintEl) {
     return;
   }
+  formState.disabledHintEl.classList.remove('is-error');
   const hasAge = Boolean(form.querySelector<HTMLSelectElement>('#childAgeGroup')?.value);
   const canSubmit = formState.isLocationSelected && hasAge;
   formState.submitButtonEl.disabled = !canSubmit;

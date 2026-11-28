@@ -25,7 +25,7 @@ import { initLocationSearch } from './components/location-search.js';
 import { renderNavbar } from './components/navbar.js';
 import { initPlannerTabs, setPlannerTabsEnabled } from './components/planner-tabs.js';
 import { clearSuccess, showSuccess } from './components/success-banner.js';
-import { mountIfPresent } from './utils/dom.js';
+import { clearChildren, mountIfPresent } from './utils/dom.js';
 import { formatLocationLabel } from './utils/formatters.js';
 import { scrollToElementById } from './utils/scroll.js';
 
@@ -34,6 +34,16 @@ const PLAN_READY_MESSAGE = 'Your personalized plan is generated.';
 const appState: { selectedLocation: GeocodingResult | null } = {
   selectedLocation: null,
 };
+
+/** Resets previously generated advice panels when switching to a different city. */
+function resetStaleAdvicePlan(): void {
+  setPlannerTabsEnabled(false);
+  const adviceSection = document.getElementById('advice-section');
+  if (adviceSection) {
+    adviceSection.hidden = true;
+  }
+  mountIfPresent('advice-plan', clearChildren);
+}
 
 /** Runs an async UI request with unified loading, AbortError suppression, and error retry handling. */
 async function runAsyncUiAction(
@@ -63,6 +73,7 @@ async function runAsyncUiAction(
 async function onLocationSelected(result: GeocodingResult): Promise<void> {
   appState.selectedLocation = result;
   const locationLabel = formatLocationLabel(result);
+  resetStaleAdvicePlan();
   setContextFormLocationSelected(true, locationLabel);
   mountIfPresent('results', clearEmptyState);
 

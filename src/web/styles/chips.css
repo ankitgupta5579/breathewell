@@ -111,14 +111,17 @@
 
 .chip-input {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.chip-input:disabled {
+  cursor: not-allowed;
 }
 
 .chip-label {
@@ -148,7 +151,8 @@
   text-align: center;
 }
 
-.chip-label:hover {
+.chip-label:hover,
+.chip-input:hover + .chip-label {
   background: var(--color-canvas);
   border-color: var(--color-border-hover);
 }
@@ -163,6 +167,8 @@
 .chip-input:disabled + .chip-label {
   opacity: 0.5;
   cursor: not-allowed;
+  background: var(--color-surface);
+  border-color: var(--color-border);
 }
 
 /* Non-colour selected indicator: check icon + fill + 2px border */
