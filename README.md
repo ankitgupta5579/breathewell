@@ -270,7 +270,7 @@ npm run check
 Or run individual gates:
 
 ```bash
-# Run all 352 unit, integration, web, and accessibility tests
+# Run all 358 unit, integration, web, and accessibility tests
 npm test
 
 # Run tests with strict V8 code coverage enforcement
@@ -297,10 +297,10 @@ The test suite runs with V8 coverage against strict configured thresholds in `vi
 | ---------------------------------------------- | ---------- | ---------- | ---------- | ---------- | --------------------- |
 | **Shared (`src/shared/**`)**                   | **100%**   | **95.23%** | **100%**   | **100%**   | Exceeds 90% threshold |
 | **Server Services (`src/server/services/**`)** | **100%**   | **96.99%** | **100%**   | **100%**   | Exceeds 90% threshold |
-| **Global Overall Codebase**                    | **99.06%** | **90.20%** | **99.33%** | **99.05%** | Exceeds 80% threshold |
+| **Global Overall Codebase**                    | **99.13%** | **90.00%** | **99.36%** | **99.12%** | Exceeds 80% threshold |
 
-- **Total Test Suites**: 39 passed (100%)
-- **Total Tests**: 352 passed (0 failed)
+- **Total Test Suites**: 40 passed (100%)
+- **Total Tests**: 358 passed (0 failed)
 - **External Mocking**: All external network requests (Open-Meteo, Gemini GenAI SDK) are strictly mocked; tests execute offline with zero live network calls.
 
 ---
@@ -309,8 +309,8 @@ The test suite runs with V8 coverage against strict configured thresholds in `vi
 
 | Standard / Dimension                   | Verified Status                       | Enforcement Mechanism                                         |
 | -------------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
-| **Automated Test Suite**               | **352 tests across 39 suites**        | Vitest 5 (unit, API, DOM, WCAG 2.1 AA)                        |
-| **Overall Coverage**                   | **99.06% Stmts / 99.05% Lines**       | Strict 80% global threshold (`vitest.config.ts`)              |
+| **Automated Test Suite**               | **358 tests across 40 suites**        | Vitest 5 (unit, API, DOM, WCAG 2.1 AA)                        |
+| **Overall Coverage**                   | **99.13% Stmts / 99.12% Lines**       | Strict 80% global threshold (`vitest.config.ts`)              |
 | **Server Services & Shared**           | **100% Statements & Functions**       | Strict 90% threshold (`vitest.config.ts`)                     |
 | **Max Complexity (Cyclomatic & Cog.)** | **<= 10 per function**                | ESLint `complexity: 10` & `sonarjs/cognitive-complexity: 10`  |
 | **Files > 200 Lines (`src/`, `api/`)** | **0 files**                           | Modular single-purpose files; ESLint `max-lines: 200`         |
@@ -344,7 +344,7 @@ The test suite runs with V8 coverage against strict configured thresholds in `vi
 - **Screen Reader Support**:
   - Live regions (`aria-live="polite"` for loading states, `aria-live="assertive"` for error alerts).
   - Explicit labels on all form inputs and interactive elements.
-  - Accessible names and roles on autocomplete results (`role="listbox"`, `role="option"`).
+  - Accessible names and roles on autocomplete search (`role="combobox"`, `role="listbox"`, `role="option"` with `Enter`-to-select and arrow navigation).
 - **Color Independence**: AQI categories and risk levels always pair color codes with readable text and inline SVG icons (`aria-hidden="true"`), with zero emoji in rendered UI controls.
 - **Skip Navigation**: "Skip to main content" link for keyboard users.
 - **Motion Sensitivity**: Respects `prefers-reduced-motion` media queries by disabling transitions and animations.
@@ -461,6 +461,7 @@ urban-air-quality-assistant/
 │       │   ├── icons.ts                    # Safe SVG icons
 │       │   ├── loading.ts                  # Accessible loading state indicators
 │       │   ├── location-pill.ts            # Active location chip component
+│       │   ├── location-search-helpers.ts  # Search option & keyboard navigation helpers
 │       │   ├── location-search.ts          # Autocomplete search & location picker
 │       │   ├── logo.ts                     # Accessible inline SVG logo component
 │       │   ├── medical-guidance.ts         # Prominent health guidance panel
@@ -516,6 +517,7 @@ urban-air-quality-assistant/
         ├── results.test.ts                 # Results & display component tests
         ├── scroll-behavior.test.ts         # Reduced-motion scroll behavior tests
         ├── states.test.ts                  # Loading & error states tests
+        ├── submission-resilience.test.ts   # Keyboard submit, validation & city-switch reset tests
         ├── success-banner.test.ts          # Accessible success banner tests
         └── tokens.test.ts                  # Design tokens tests
 ```

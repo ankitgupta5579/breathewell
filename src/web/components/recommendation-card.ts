@@ -67,7 +67,7 @@ function buildTitleRow(action: RecommendedAction): HTMLElement {
   const actionIcon = createActionIcon(action.icon);
   actionIcon.classList.add('action-header-icon');
 
-  const title = createElement('h4', 'action-title');
+  const title = createElement('h4', 'action-title', 'card-title-sm');
   setText(title, action.title);
 
   titleRow.appendChild(actionIcon);

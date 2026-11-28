@@ -9,14 +9,8 @@ import type { z } from 'zod';
 
 import type {
   actionIconKeySchema,
-  activityLevelSchema,
   adviceCategorySchema,
-  adviceRequestSchema,
-  childAgeGroupSchema,
-  commuteModeSchema,
   healthConditionSchema,
-  heatingSourceSchema,
-  homeTypeSchema,
   personalizedActionSchema,
   riskLevelSchema,
   userContextSchema,
@@ -49,23 +43,8 @@ export type AqiData = Omit<Readonly<z.infer<typeof aqiDataSchema>>, 'pollutants'
 
 /* ── User Context (Young Families Persona) ── */
 
-/** Age group of the youngest child in the household. */
-export type ChildAgeGroup = z.infer<typeof childAgeGroupSchema>;
-
 /** Common health conditions relevant to air quality. */
 export type HealthCondition = z.infer<typeof healthConditionSchema>;
-
-/** Type of home the family lives in. */
-export type HomeType = z.infer<typeof homeTypeSchema>;
-
-/** Primary commute mode. */
-export type CommuteMode = z.infer<typeof commuteModeSchema>;
-
-/** Family's typical outdoor activity level. */
-export type ActivityLevel = z.infer<typeof activityLevelSchema>;
-
-/** Primary heating source at home. */
-export type HeatingSource = z.infer<typeof heatingSourceSchema>;
 
 /** User context captured from the lifestyle form. */
 export type UserContext = Omit<Readonly<z.infer<typeof userContextSchema>>, 'healthConditions'> & {
@@ -104,10 +83,7 @@ export type PersonalizedAdvice = Omit<
   readonly actions: readonly RecommendedAction[];
 };
 
-/* ── API Request / Response ── */
-
-/** Request body for POST /api/advice. */
-export type AdviceRequest = Readonly<z.infer<typeof adviceRequestSchema>>;
+/* ── API Response ── */
 
 /** API response wrapper. */
 export interface ApiResponse<T> {

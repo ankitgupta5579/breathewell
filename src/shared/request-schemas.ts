@@ -156,17 +156,3 @@ export const geminiResponseSchema = z.object({
   riskSummary: z.string().min(1).max(500),
   actions: z.array(personalizedActionSchema).min(1).max(20),
 });
-
-/* ── Inferred Types ── */
-
-/** Inferred type for user context input. */
-export type UserContextInput = z.infer<typeof userContextSchema>;
-
-/** Inferred type for advice request input. */
-export type AdviceRequestInput = z.infer<typeof adviceRequestSchema>;
-
-/** Inferred type for action icon key. */
-export type ActionIconKey = z.infer<typeof actionIconKeySchema>;
-
-/** Inferred type for Gemini response. */
-export type GeminiResponseInput = z.infer<typeof geminiResponseSchema>;

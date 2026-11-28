@@ -44,6 +44,14 @@
   padding: var(--space-xl);
 }
 
+.card-title-sm {
+  font-size: var(--font-size-headline-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+  margin: 0;
+  line-height: var(--line-height-headline-sm);
+}
+
 /* ── Unified Planner Card ── */
 
 .planner-card {

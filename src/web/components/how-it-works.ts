@@ -94,7 +94,7 @@ function buildStepCard(step: StepItem): HTMLElement {
 
   topRow.append(stepBadge, iconWrapper);
 
-  const heading = createElement('h3', 'how-it-works-card-title');
+  const heading = createElement('h3', 'how-it-works-card-title', 'card-title-sm');
   setText(heading, step.title);
 
   const desc = createElement('p', 'how-it-works-card-desc');

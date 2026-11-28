@@ -61,14 +61,6 @@
   height: 22px;
 }
 
-.action-title {
-  font-size: var(--font-size-headline-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-ink);
-  margin: 0;
-  line-height: var(--line-height-headline-sm);
-}
-
 .action-desc {
   font-size: var(--font-size-body-md);
   line-height: var(--line-height-body-md);

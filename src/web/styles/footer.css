@@ -69,14 +69,6 @@
   height: 24px;
 }
 
-.how-it-works-card-title {
-  font-size: var(--font-size-headline-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-ink);
-  margin: 0;
-  line-height: var(--line-height-headline-sm);
-}
-
 .how-it-works-card-desc {
   font-size: var(--font-size-body-md);
   color: var(--color-ink-muted);

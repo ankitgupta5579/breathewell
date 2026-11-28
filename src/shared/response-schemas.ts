@@ -123,20 +123,5 @@ export const adviceApiResponseSchema = createApiResponseSchema(personalizedAdvic
 /** Inferred type for Open-Meteo AQI current. */
 export type OpenMeteoAqiCurrent = z.infer<typeof openMeteoAqiCurrentSchema>;
 
-/** Inferred type for Open-Meteo AQI response. */
-export type OpenMeteoAqiResponse = z.infer<typeof openMeteoAqiResponseSchema>;
-
 /** Inferred type for Open-Meteo Geocoding result. */
 export type OpenMeteoGeoResult = z.infer<typeof openMeteoGeoResultSchema>;
-
-/** Inferred type for Open-Meteo Geocoding response. */
-export type OpenMeteoGeoResponse = z.infer<typeof openMeteoGeoResponseSchema>;
-
-/** Inferred type for Geocoding API response. */
-export type GeocodingApiResponse = z.infer<typeof geocodingApiResponseSchema>;
-
-/** Inferred type for AQI API response. */
-export type AqiApiResponse = z.infer<typeof aqiApiResponseSchema>;
-
-/** Inferred type for Advice API response. */
-export type AdviceApiResponse = z.infer<typeof adviceApiResponseSchema>;
