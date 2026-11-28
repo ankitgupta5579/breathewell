@@ -18,6 +18,7 @@ main {
 section {
   margin-bottom: var(--space-xl);
 }
+
 section[id],
 div[id='results'],
 div[id='success-banner'] {

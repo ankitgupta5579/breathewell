@@ -4,7 +4,7 @@
   "description": "BreatheWell — GenAI-powered web assistant helping families and communities navigate urban air pollution with personalized, actionable advice.",
   "type": "module",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
@@ -13,8 +13,9 @@
     "build": "tsc --noEmit && vite build",
     "start": "tsx src/server/index.ts",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test:coverage && npm run build",
+    "lint:css": "stylelint \"src/**/*.css\"",
+    "lint:fix": "eslint . --fix && stylelint \"src/**/*.css\" --fix",
+    "check": "npm run lint && npm run lint:css && npm run typecheck && npm run format:check && npm run test:coverage && npm run build",
     "format": "prettier --write \"**/*.{ts,css,html,md,json}\"",
     "format:check": "prettier --check \"**/*.{ts,css,html,md,json}\"",
     "typecheck": "tsc --noEmit",
@@ -42,24 +43,26 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/compression": "^1.7.5",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.9.0",
     "@types/supertest": "^6.0.2",
-    "@typescript-eslint/eslint-plugin": "^8.15.0",
-    "@typescript-eslint/parser": "^8.15.0",
     "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "^4.10.2",
     "concurrently": "^9.1.0",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
     "husky": "^9.1.7",
     "jsdom": "^25.0.1",
     "lint-staged": "^16.4.0",
     "prettier": "^3.4.1",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard": "^37.0.0",
     "supertest": "^7.0.0",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.74.0",
@@ -69,6 +72,9 @@
   "lint-staged": {
     "*.{ts,tsx}": [
       "eslint --fix"
+    ],
+    "*.css": [
+      "stylelint --fix"
     ],
     "*.{ts,tsx,css,html,md,json}": [
       "prettier --write"

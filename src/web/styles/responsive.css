@@ -1,13 +1,8 @@
 /* ── Responsive Refinements (360px – 767px) ── */
 
 @media (max-width: 768px) {
-  .planner-card,
-  .aqi-card,
-  .action-card,
-  .risk-summary,
-  .how-it-works-card,
-  .empty-state,
-  .card-pad-xl {
+  .card-pad-xl,
+  .empty-state {
     padding: var(--space-lg);
   }
 
@@ -18,13 +13,8 @@
 }
 
 @media (max-width: 480px) {
-  .planner-card,
-  .aqi-card,
-  .action-card,
-  .risk-summary,
-  .how-it-works-card,
-  .empty-state,
-  .card-pad-xl {
+  .card-pad-xl,
+  .empty-state {
     padding: var(--space-md);
   }
 

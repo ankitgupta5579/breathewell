@@ -95,20 +95,46 @@ describe('handleGeolocation', () => {
     vi.advanceTimersByTime(3000);
     expect(btn.textContent).toContain('Use my location');
   });
+});
+
+describe('handleGeolocation - errors & timer reset', () => {
+  let btn: HTMLButtonElement;
+  let input: HTMLInputElement;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.replaceChildren();
+
+    btn = document.createElement('button');
+    btn.textContent = 'Use my location';
+    document.body.appendChild(btn);
+
+    input = document.createElement('input');
+    input.id = 'city-search';
+    document.body.appendChild(input);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function makeDeniedError(): GeolocationPositionError {
+    return {
+      code: 1,
+      message: 'User denied Geolocation',
+      PERMISSION_DENIED: 1,
+      POSITION_UNAVAILABLE: 2,
+      TIMEOUT: 3,
+    };
+  }
 
   it('shows error state when geolocation permission is denied', async () => {
     const onSelect = vi.fn();
 
     const mockGeolocation = {
       getCurrentPosition: vi.fn((_success: PositionCallback, error: PositionErrorCallback) => {
-        const err = {
-          code: 1,
-          message: 'User denied Geolocation',
-          PERMISSION_DENIED: 1,
-          POSITION_UNAVAILABLE: 2,
-          TIMEOUT: 3,
-        } as GeolocationPositionError;
-        error(err);
+        error(makeDeniedError());
       }),
     };
 
@@ -132,7 +158,7 @@ describe('handleGeolocation', () => {
     const onSelect = vi.fn();
     const mockGeolocation = {
       getCurrentPosition: vi.fn((_success: PositionCallback, error: PositionErrorCallback) => {
-        error({ code: 1 } as GeolocationPositionError);
+        error(makeDeniedError());
       }),
     };
     Object.defineProperty(window.navigator, 'geolocation', {

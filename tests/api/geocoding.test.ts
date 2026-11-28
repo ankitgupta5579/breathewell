@@ -4,20 +4,21 @@
  * Tests GET /api/geocoding/search with mocked Open-Meteo API.
  */
 
-import type { ApiResponse, GeocodingResult } from '@shared/types.js';
+import { geocodingApiResponseSchema } from '@shared/schemas.js';
+import type { GeocodingResult } from '@shared/types.js';
 import supertest from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { createApp } from '../../src/server/app.js';
 
-/* ── Mock Setup ── */
-
-const mockSearchCities = vi.fn();
+const mockSearchCities = vi.fn<(query: string) => Promise<GeocodingResult[]>>();
 
 vi.mock('../../src/server/services/geocoding.service.js', () => ({
-  searchCities: (...args: unknown[]) => mockSearchCities(...args) as unknown,
+  searchCities: (query: string) => mockSearchCities(query),
 }));
 
+const errorEnvelopeSchema = z.object({ success: z.literal(false), error: z.string().optional() });
 const app = createApp({ geminiApiKey: 'test-key', geminiModel: 'test-model' });
 const request = supertest(app);
 
@@ -29,8 +30,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
-/* ── Tests ── */
 
 describe('GET /api/geocoding/search', () => {
   it('should return geocoding results for a valid query', async () => {
@@ -47,7 +46,7 @@ describe('GET /api/geocoding/search', () => {
     ]);
 
     const res = await request.get('/api/geocoding/search?q=Delhi');
-    const body = res.body as ApiResponse<GeocodingResult[]>;
+    const body = geocodingApiResponseSchema.parse(res.body);
 
     expect(res.status).toBe(200);
     expect(body.success).toBe(true);
@@ -58,26 +57,13 @@ describe('GET /api/geocoding/search', () => {
     expect(body.data?.[0]?.name).toBe('Delhi');
   });
 
-  it('should return 400 for missing query', async () => {
-    const res = await request.get('/api/geocoding/search');
-    const body = res.body as ApiResponse<unknown>;
-
-    expect(res.status).toBe(400);
-    expect(body.success).toBe(false);
-  });
-
-  it('should return 400 for empty query', async () => {
-    const res = await request.get('/api/geocoding/search?q=');
-    const body = res.body as ApiResponse<unknown>;
-
-    expect(res.status).toBe(400);
-    expect(body.success).toBe(false);
-  });
-
-  it('should return 400 for query exceeding max length', async () => {
-    const longQuery = 'a'.repeat(101);
-    const res = await request.get(`/api/geocoding/search?q=${longQuery}`);
-    const body = res.body as ApiResponse<unknown>;
+  it.each([
+    ['missing query', '/api/geocoding/search'],
+    ['empty query', '/api/geocoding/search?q='],
+    ['query exceeding max length', `/api/geocoding/search?q=${'a'.repeat(101)}`],
+  ])('should return 400 for %s', async (_label, url) => {
+    const res = await request.get(url);
+    const body = errorEnvelopeSchema.parse(res.body);
 
     expect(res.status).toBe(400);
     expect(body.success).toBe(false);
@@ -87,7 +73,7 @@ describe('GET /api/geocoding/search', () => {
     mockSearchCities.mockResolvedValue([]);
 
     const res = await request.get('/api/geocoding/search?q=ZZZZZZZ');
-    const body = res.body as ApiResponse<GeocodingResult[]>;
+    const body = geocodingApiResponseSchema.parse(res.body);
 
     expect(res.status).toBe(200);
     expect(body.data).toHaveLength(0);
@@ -97,7 +83,7 @@ describe('GET /api/geocoding/search', () => {
     mockSearchCities.mockRejectedValue(new Error('API unavailable'));
 
     const res = await request.get('/api/geocoding/search?q=Delhi');
-    const body = res.body as ApiResponse<unknown>;
+    const body = errorEnvelopeSchema.parse(res.body);
 
     expect(res.status).toBe(500);
     expect(body.success).toBe(false);

@@ -82,7 +82,7 @@ function buildStepsGrid(): HTMLElement {
 
 /** Builds an individual step card element. */
 function buildStepCard(step: StepItem): HTMLElement {
-  const card = createCard({ padding: 'xl', className: 'how-it-works-card' });
+  const card = createCard({ padding: 'xl', className: 'how-it-works-card card-interactive' });
 
   const topRow = createElement('div', 'how-it-works-card-top');
   const stepBadge = createElement('span', 'how-it-works-step');

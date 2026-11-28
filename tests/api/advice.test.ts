@@ -4,25 +4,26 @@
  * Tests POST /api/advice with mocked AQI and Gemini services.
  */
 
-import type { ApiResponse, PersonalizedAdvice } from '@shared/types.js';
+import { adviceApiResponseSchema } from '@shared/schemas.js';
+import type { AqiData, PersonalizedAdvice } from '@shared/types.js';
 import supertest from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { createApp } from '../../src/server/app.js';
 
-/* ── Mock Setup ── */
-
-const mockFetchAqiData = vi.fn();
-const mockPersonalizeAdvice = vi.fn();
+const mockFetchAqiData = vi.fn<(lat: number, lon: number) => Promise<AqiData>>();
+const mockPersonalizeAdvice = vi.fn<(options: unknown) => Promise<PersonalizedAdvice>>();
 
 vi.mock('../../src/server/services/aqi.service.js', () => ({
-  fetchAqiData: (...args: unknown[]) => mockFetchAqiData(...args) as unknown,
+  fetchAqiData: (lat: number, lon: number) => mockFetchAqiData(lat, lon),
 }));
 
 vi.mock('../../src/server/services/gemini.service.js', () => ({
-  personalizeAdvice: (...args: unknown[]) => mockPersonalizeAdvice(...args) as unknown,
+  personalizeAdvice: (options: unknown) => mockPersonalizeAdvice(options),
 }));
 
+const errorEnvelopeSchema = z.object({ success: z.literal(false), error: z.string().optional() });
 const app = createApp({ geminiApiKey: 'test-key', geminiModel: 'test-model' });
 const request = supertest(app);
 
@@ -39,7 +40,7 @@ const validBody = {
   },
 };
 
-const mockAqiData = {
+const mockAqiData: AqiData = {
   aqi: 85,
   category: 'Moderate',
   pollutants: [{ name: 'pm2_5', displayName: 'PM2.5', value: 30, unit: 'µg/m³' }],
@@ -47,7 +48,7 @@ const mockAqiData = {
   timestamp: '2026-01-15T10:00:00Z',
 };
 
-const mockAdviceResponse = {
+const mockAdviceResponse: PersonalizedAdvice = {
   riskLevel: 'moderate',
   riskSummary: 'Air quality is moderate.',
   actions: [
@@ -61,7 +62,7 @@ const mockAdviceResponse = {
     },
   ],
   isBasicMode: false,
-  personalization: 'ai' as const,
+  personalization: 'ai',
 };
 
 beforeEach(() => {
@@ -77,72 +78,16 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/* ── Tests ── */
-
-describe('POST /api/advice', () => {
+describe('POST /api/advice - Valid requests & fallback', () => {
   it('should return personalized advice for valid input', async () => {
     const res = await request.post('/api/advice').send(validBody);
-    const body = res.body as ApiResponse<PersonalizedAdvice>;
+    const body = adviceApiResponseSchema.parse(res.body);
 
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('no-store');
     expect(body.success).toBe(true);
     expect(body.data?.riskLevel).toBe('moderate');
     expect(body.data?.actions).toHaveLength(1);
-  });
-
-  it('should return 400 for missing context', async () => {
-    const res = await request.post('/api/advice').send({
-      latitude: 28.6,
-      longitude: 77.2,
-    });
-    const body = res.body as ApiResponse<unknown>;
-
-    expect(res.status).toBe(400);
-    expect(body.success).toBe(false);
-  });
-
-  it('should return 400 for invalid coordinates', async () => {
-    const res = await request.post('/api/advice').send({
-      ...validBody,
-      latitude: 999,
-    });
-    const body = res.body as ApiResponse<unknown>;
-
-    expect(res.status).toBe(400);
-    expect(body.success).toBe(false);
-  });
-
-  it('should return 400 for invalid child age group', async () => {
-    const res = await request.post('/api/advice').send({
-      ...validBody,
-      context: { ...validBody.context, childAgeGroup: 'teenager' },
-    });
-    const body = res.body as ApiResponse<unknown>;
-
-    expect(res.status).toBe(400);
-    expect(body.success).toBe(false);
-  });
-
-  it('should return 400 for empty health conditions', async () => {
-    const res = await request.post('/api/advice').send({
-      ...validBody,
-      context: { ...validBody.context, healthConditions: [] },
-    });
-    const body = res.body as ApiResponse<unknown>;
-
-    expect(res.status).toBe(400);
-    expect(body.success).toBe(false);
-  });
-
-  it('should handle AQI service failure gracefully', async () => {
-    mockFetchAqiData.mockRejectedValue(new Error('AQI API down'));
-
-    const res = await request.post('/api/advice').send(validBody);
-    const body = res.body as ApiResponse<unknown>;
-
-    expect(res.status).toBe(500);
-    expect(body.success).toBe(false);
   });
 
   it('should handle Gemini failure and still return advice with basic personalization flag', async () => {
@@ -153,7 +98,7 @@ describe('POST /api/advice', () => {
     });
 
     const res = await request.post('/api/advice').send(validBody);
-    const body = res.body as ApiResponse<PersonalizedAdvice>;
+    const body = adviceApiResponseSchema.parse(res.body);
 
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('no-store');
@@ -161,12 +106,41 @@ describe('POST /api/advice', () => {
     expect(body.data?.isBasicMode).toBe(true);
     expect(body.data?.personalization).toBe('basic');
   });
+});
+
+describe('POST /api/advice - Validation & failures', () => {
+  it.each([
+    ['missing context', { latitude: 28.6, longitude: 77.2 }],
+    ['invalid coordinates', { ...validBody, latitude: 999 }],
+    [
+      'invalid child age group',
+      { ...validBody, context: { ...validBody.context, childAgeGroup: 'teenager' } },
+    ],
+    [
+      'empty health conditions',
+      { ...validBody, context: { ...validBody.context, healthConditions: [] } },
+    ],
+  ])('should return 400 for %s', async (_label, payload) => {
+    const res = await request.post('/api/advice').send(payload);
+    const body = errorEnvelopeSchema.parse(res.body);
+
+    expect(res.status).toBe(400);
+    expect(body.success).toBe(false);
+  });
+
+  it('should handle AQI service failure gracefully', async () => {
+    mockFetchAqiData.mockRejectedValue(new Error('AQI API down'));
+
+    const res = await request.post('/api/advice').send(validBody);
+    const body = errorEnvelopeSchema.parse(res.body);
+
+    expect(res.status).toBe(500);
+    expect(body.success).toBe(false);
+  });
 
   it('should reject request body exceeding size limit', async () => {
     const largeBody = { ...validBody, extra: 'x'.repeat(20_000) };
-
     const res = await request.post('/api/advice').send(largeBody);
-
     expect(res.status).toBe(413);
   });
 });

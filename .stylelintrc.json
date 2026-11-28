@@ -1,0 +1,26 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "no-duplicate-selectors": true,
+    "declaration-block-no-duplicate-properties": true,
+    "no-descending-specificity": true,
+    "selector-class-pattern": null,
+    "custom-property-empty-line-before": null,
+    "import-notation": "string",
+    "media-feature-range-notation": "prefix",
+    "color-hex-length": "long",
+    "color-function-notation": "legacy",
+    "alpha-value-notation": "number",
+    "font-family-name-quotes": null,
+    "property-no-vendor-prefix": [
+      true,
+      {
+        "ignoreProperties": [
+          "backdrop-filter",
+          "-webkit-backdrop-filter",
+          "-webkit-overflow-scrolling"
+        ]
+      }
+    ]
+  }
+}

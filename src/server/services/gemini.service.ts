@@ -69,7 +69,7 @@ export async function personalizeAdvice(
 function buildAdviceCacheKey({ modelName, aqiData, context }: PersonalizeAdviceOptions): string {
   const normalizedContext = {
     ...context,
-    healthConditions: [...context.healthConditions].sort(),
+    healthConditions: [...context.healthConditions].sort((a, b) => a.localeCompare(b)),
   };
   const elevatedPm25 = aqiData.pollutants.some(
     (p) => p.name === 'pm2_5' && p.value > PM25_ELEVATED_THRESHOLD,

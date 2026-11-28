@@ -6,16 +6,14 @@
 
 import { createElement, setText } from '../utils/dom.js';
 
-/** Representation of a single tab item in the planner interface. */
-export interface TabItem {
+interface TabItem {
   /** Unique category identifier matching the corresponding panel ID. */
   readonly id: string;
   /** Human-readable display label for the tab button. */
   readonly label: string;
 }
 
-/** Predefined category tabs displayed in the lifestyle planner. */
-export const PLANNER_TABS: readonly TabItem[] = [
+const PLANNER_TABS: readonly TabItem[] = [
   { id: 'daily-routines', label: 'Daily routines' },
   { id: 'indoor-air', label: 'Indoor air' },
   { id: 'clean-alternatives', label: 'Clean alternatives' },

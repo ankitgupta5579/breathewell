@@ -114,7 +114,7 @@ The assistant employs a strict hybrid decision-making architecture:
 
 ### Prerequisites
 
-- **Node.js** ≥ 20.0.0
+- **Node.js** ≥ 22.12.0
 - **npm** ≥ 9.0.0
 
 ### Installation
@@ -263,14 +263,14 @@ All variables are loaded and validated at server startup via Zod (`src/server/co
 Run all automated checks in a single command matching the CI pipeline:
 
 ```bash
-# Run full verification suite (lint, typecheck, format check, coverage, build)
+# Run full verification suite (ESLint + SonarJS, Stylelint, typecheck, format check, coverage, build)
 npm run check
 ```
 
 Or run individual gates:
 
 ```bash
-# Run all 368 unit, integration, web, and accessibility tests
+# Run all 352 unit, integration, web, and accessibility tests
 npm test
 
 # Run tests with strict V8 code coverage enforcement
@@ -279,8 +279,11 @@ npm run test:coverage
 # Run TypeScript strict typecheck
 npm run typecheck
 
-# Run ESLint 9 flat config validation (strict-type-checked)
+# Run ESLint 9 + SonarJS validation (strictTypeChecked)
 npm run lint
+
+# Run Stylelint CSS validation
+npm run lint:css
 
 # Verify code formatting across all TypeScript, CSS, HTML, Markdown, and JSON files
 npm run format:check
@@ -294,28 +297,28 @@ The test suite runs with V8 coverage against strict configured thresholds in `vi
 | ---------------------------------------------- | ---------- | ---------- | ---------- | ---------- | --------------------- |
 | **Shared (`src/shared/**`)**                   | **100%**   | **95.23%** | **100%**   | **100%**   | Exceeds 90% threshold |
 | **Server Services (`src/server/services/**`)** | **100%**   | **96.99%** | **100%**   | **100%**   | Exceeds 90% threshold |
-| **Global Overall Codebase**                    | **98.92%** | **89.62%** | **98.65%** | **98.91%** | Exceeds 80% threshold |
+| **Global Overall Codebase**                    | **99.06%** | **90.20%** | **99.33%** | **99.05%** | Exceeds 80% threshold |
 
-- **Total Test Suites**: 37 passed (100%)
-- **Total Tests**: 368 passed (0 failed)
+- **Total Test Suites**: 39 passed (100%)
+- **Total Tests**: 352 passed (0 failed)
 - **External Mocking**: All external network requests (Open-Meteo, Gemini GenAI SDK) are strictly mocked; tests execute offline with zero live network calls.
 
 ---
 
 ## Architecture & Engineering Standards
 
-| Standard / Dimension                   | Verified Status                     | Enforcement Mechanism                                    |
-| -------------------------------------- | ----------------------------------- | -------------------------------------------------------- |
-| **Automated Test Suite**               | **368 tests across 37 suites**      | Vitest 5 (unit, API, DOM, WCAG 2.1 AA)                   |
-| **Overall Coverage**                   | **98.92% Stmts / 98.91% Lines**     | Strict 80% global threshold (`vitest.config.ts`)         |
-| **Server Services & Shared**           | **100% Statements & Functions**     | Strict 90% threshold (`vitest.config.ts`)                |
-| **Max Cyclomatic Complexity**          | **<= 10 per function**              | Lookup-table design; ESLint `complexity: 10` enforced    |
-| **Files > 200 Lines (`src/`, `api/`)** | **0 files**                         | Modular single-purpose files; ESLint `max-lines: 200`    |
-| **Type Safety**                        | **0 `as` casts / 0 `!` assertions** | Strict TypeScript + Zod runtime validation               |
-| **XSS & DOM Safety**                   | **0 `innerHTML` uses**              | ESLint `no-restricted-syntax` across `src/` and `tests/` |
-| **Linting & Formatting**               | **ESLint 9 `strict-type-checked`**  | Prettier + Husky + `lint-staged` + GitHub Actions CI     |
-| **Gemini SDK**                         | **`@google/genai` (official SDK)**  | Strict `responseSchema` structured JSON output           |
-| **Supply Chain Security**              | **0 vulnerabilities (prod & dev)**  | Verified across all dependencies via `npm audit`         |
+| Standard / Dimension                   | Verified Status                       | Enforcement Mechanism                                         |
+| -------------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| **Automated Test Suite**               | **352 tests across 39 suites**        | Vitest 5 (unit, API, DOM, WCAG 2.1 AA)                        |
+| **Overall Coverage**                   | **99.06% Stmts / 99.05% Lines**       | Strict 80% global threshold (`vitest.config.ts`)              |
+| **Server Services & Shared**           | **100% Statements & Functions**       | Strict 90% threshold (`vitest.config.ts`)                     |
+| **Max Complexity (Cyclomatic & Cog.)** | **<= 10 per function**                | ESLint `complexity: 10` & `sonarjs/cognitive-complexity: 10`  |
+| **Files > 200 Lines (`src/`, `api/`)** | **0 files**                           | Modular single-purpose files; ESLint `max-lines: 200`         |
+| **Type Safety & Zero Casts**           | **0 non-const `as` casts / 0 `!`**    | Strict TypeScript, ESLint AST rule across `src/` and `tests/` |
+| **XSS & DOM Safety**                   | **0 `innerHTML` uses**                | ESLint `no-restricted-syntax` across `src/` and `tests/`      |
+| **Code & CSS Linting**                 | **ESLint 9 + SonarJS + Stylelint 16** | Prettier + Husky + `lint-staged` + GitHub Actions CI          |
+| **Gemini SDK**                         | **`@google/genai` (official SDK)**    | Strict `responseSchema` structured JSON output                |
+| **Supply Chain Security**              | **0 vulnerabilities (prod & dev)**    | Verified across all dependencies via `npm audit`              |
 
 ---
 
@@ -489,11 +492,13 @@ urban-air-quality-assistant/
     │   ├── env.test.ts                     # Environment validation tests
     │   ├── error-handler.test.ts           # Error handler & headersSent guard tests
     │   ├── formatters.test.ts              # Formatting, location & time helper tests
-    │   ├── gemini.test.ts                  # Gemini parsing, validation & fallback tests
+    │   ├── gemini-response.test.ts         # Gemini prompt, JSON cleaning, schema & fallback tests
+    │   ├── gemini.test.ts                  # Gemini orchestration, caching, retry & timeout tests
     │   ├── geocoding-service.test.ts       # Geocoding service mock & mapping tests
     │   ├── logger.test.ts                  # Namespaced logger tests
     │   ├── risk-calculator.test.ts         # Weighted risk calculation tests
     │   ├── rules-engine.test.ts            # Rules engine decision tests
+    │   ├── schema-responses.test.ts        # Upstream, API envelope, enum & error class tests
     │   ├── timeout.test.ts                 # Request timeout & early-close cleanup tests
     │   ├── validation.test.ts              # Zod validation schema tests
     │   └── vercel-config.test.ts           # vercel.json invariant & header tests

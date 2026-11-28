@@ -55,14 +55,8 @@ const ACTION_ICON_PATHS: Readonly<Record<string, string | readonly string[]>> = 
 
 const CATEGORY_MAP = new Map<string, string>(Object.entries(ADVICE_CATEGORY_ICONS));
 
-/**
- * Creates an inline SVG element with standard stroke styling.
- * @param viewBox - SVG viewBox attribute string.
- * @param pathD - Path data string (or multiple path strings).
- * @param className - Optional CSS class name.
- * @returns Configured SVGSVGElement.
- */
-export function createSvgIcon(
+/** Creates an inline SVG element with standard stroke styling. */
+function createSvgIcon(
   viewBox: string,
   pathD: string | readonly string[],
   className = 'icon',

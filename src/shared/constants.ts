@@ -7,7 +7,7 @@
 
 import type { ActionIconKey, AdviceCategory } from './types.js';
 
-export { AQI_BREAKPOINTS, HAZARDOUS_BREAKPOINT, type AqiBreakpoint } from './aqi.js';
+export { AQI_BREAKPOINTS, type AqiBreakpoint } from './aqi.js';
 
 /** Application display name. */
 export const APP_NAME = 'BreatheWell';

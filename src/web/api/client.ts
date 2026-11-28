@@ -70,15 +70,24 @@ async function requestApiData<T>(
 
   const envelope = parsed.data;
   if (!envelope.success || envelope.data === undefined) {
-    const status = typeof res.status === 'number' && res.status >= 400 ? res.status : 500;
-    throw new ApiClientError(
-      envelope.error ?? options.fallbackError,
-      status,
-      envelope.code ?? 'API_CLIENT_ERROR',
-    );
+    throw createEnvelopeError(res.status, envelope, options.fallbackError);
   }
 
   return envelope.data;
+}
+
+/** Constructs a typed ApiClientError preserving HTTP status and error code. */
+function createEnvelopeError<T>(
+  httpStatus: number,
+  envelope: ApiResponse<T>,
+  fallbackError: string,
+): ApiClientError {
+  const status = typeof httpStatus === 'number' && httpStatus >= 400 ? httpStatus : 500;
+  return new ApiClientError(
+    envelope.error ?? fallbackError,
+    status,
+    envelope.code ?? 'API_CLIENT_ERROR',
+  );
 }
 
 /** Requests data with client-side TTL caching while still cancelling superseded requests. */

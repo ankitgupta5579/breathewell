@@ -24,7 +24,7 @@ export interface AqiBreakpoint {
 }
 
 /** Hazardous AQI breakpoint, also used for values above the published scale. */
-export const HAZARDOUS_BREAKPOINT: AqiBreakpoint = {
+const HAZARDOUS_BREAKPOINT: AqiBreakpoint = {
   min: 301,
   max: 500,
   category: 'Hazardous',

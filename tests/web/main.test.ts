@@ -104,40 +104,58 @@ async function flushMicrotasks(): Promise<void> {
   await Promise.resolve();
 }
 
+function requireById<T extends HTMLElement>(id: string, ctor: new () => T): T {
+  const el = document.getElementById(id);
+  if (!(el instanceof ctor)) {
+    throw new Error(`Expected #${id} to match ${ctor.name}`);
+  }
+  return el;
+}
+
+function requireForm(selector: string): HTMLFormElement {
+  const el = document.querySelector(selector);
+  if (!(el instanceof HTMLFormElement)) {
+    throw new Error(`Expected form matching ${selector}`);
+  }
+  return el;
+}
+
 function selectMockLocationViaSearch(): Promise<void> {
   mockSearchCities.mockResolvedValueOnce([MOCK_CITY]);
-  const input = document.getElementById('city-search') as HTMLInputElement;
+  const input = requireById('city-search', HTMLInputElement);
   input.value = 'Delhi';
   input.dispatchEvent(new Event('input'));
   return Promise.resolve();
 }
 
 function fillValidContextForm(): void {
-  const ageSelect = document.getElementById('childAgeGroup') as HTMLSelectElement;
+  const ageSelect = requireById('childAgeGroup', HTMLSelectElement);
   ageSelect.value = 'infant';
   ageSelect.dispatchEvent(new Event('change'));
 
-  (document.getElementById('healthConditions-none') as HTMLInputElement).checked = true;
-  (document.getElementById('homeType-apartment') as HTMLInputElement).checked = true;
-  (document.getElementById('commuteMode-car') as HTMLInputElement).checked = true;
+  requireById('healthConditions-none', HTMLInputElement).checked = true;
+  requireById('homeType-apartment', HTMLInputElement).checked = true;
+  requireById('commuteMode-car', HTMLInputElement).checked = true;
 }
 
-describe('Main App Controller', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    mockFetchAdvice.mockReset();
-    mockFetchAqi.mockReset();
-    mockSearchCities.mockReset();
+function setupMainControllerTest(): void {
+  vi.useFakeTimers();
+  mockFetchAdvice.mockReset();
+  mockFetchAqi.mockReset();
+  mockSearchCities.mockReset();
 
-    Object.defineProperty(window, 'matchMedia', {
-      value: vi.fn().mockReturnValue({ matches: true }),
-      writable: true,
-    });
-    Element.prototype.scrollIntoView = vi.fn();
-
-    setupAppDom();
-    initApp();
+  Object.defineProperty(window, 'matchMedia', {
+    value: vi.fn().mockReturnValue({ matches: true }),
+    writable: true,
   });
+  Element.prototype.scrollIntoView = vi.fn();
+
+  setupAppDom();
+  initApp();
+}
+
+describe('Main App Controller - bootstrap & happy path', () => {
+  beforeEach(setupMainControllerTest);
 
   afterEach(() => {
     vi.useRealTimers();
@@ -171,7 +189,7 @@ describe('Main App Controller', () => {
     expect(document.getElementById('trust-text')?.textContent).toContain('Fetched at');
 
     fillValidContextForm();
-    const form = document.querySelector('form.context-form') as HTMLFormElement;
+    const form = requireForm('form.context-form');
     form.dispatchEvent(new Event('submit', { cancelable: true }));
     await flushMicrotasks();
 
@@ -180,8 +198,17 @@ describe('Main App Controller', () => {
     expect(document.querySelector('.success-wrapper')?.textContent).toContain(
       'Your personalized plan is generated.',
     );
-    const submitBtn = document.getElementById('submit-advice-btn') as HTMLButtonElement;
+    const submitBtn = requireById('submit-advice-btn', HTMLButtonElement);
     expect(submitBtn.disabled).toBe(false);
+  });
+});
+
+describe('Main App Controller - errors & recovery', () => {
+  beforeEach(setupMainControllerTest);
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('handles AQI fetch failure with retry button and ignores superseded AbortError', async () => {
@@ -214,10 +241,10 @@ describe('Main App Controller', () => {
 
   it('shows defensive location error when submit fires without a selected location and handles advice failure', async () => {
     fillValidContextForm();
-    const submitBtn = document.getElementById('submit-advice-btn') as HTMLButtonElement;
+    const submitBtn = requireById('submit-advice-btn', HTMLButtonElement);
     submitBtn.disabled = false;
 
-    const form = document.querySelector('form.context-form') as HTMLFormElement;
+    const form = requireForm('form.context-form');
     form.dispatchEvent(new Event('submit', { cancelable: true }));
     expect(document.querySelector('.error-text')?.textContent).toBe(
       'Please select a city or location first.',

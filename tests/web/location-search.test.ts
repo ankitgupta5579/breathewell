@@ -7,15 +7,17 @@
 import type { GeocodingResult } from '@shared/types.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockSearchCities = vi.fn();
-const mockHandleGeolocation = vi.fn();
+const mockSearchCities = vi.fn<(query: string) => Promise<GeocodingResult[]>>();
+const mockHandleGeolocation =
+  vi.fn<(onSelect: (result: GeocodingResult) => void, btn: HTMLButtonElement) => Promise<void>>();
 
 vi.mock('../../src/web/api/client.js', () => ({
-  searchCities: (...args: unknown[]) => mockSearchCities(...args) as unknown,
+  searchCities: (query: string) => mockSearchCities(query),
 }));
 
 vi.mock('../../src/web/components/geolocation.js', () => ({
-  handleGeolocation: (...args: unknown[]) => mockHandleGeolocation(...args) as unknown,
+  handleGeolocation: (onSelect: (result: GeocodingResult) => void, btn: HTMLButtonElement) =>
+    mockHandleGeolocation(onSelect, btn),
 }));
 
 import { initLocationSearch } from '../../src/web/components/location-search.js';
@@ -46,25 +48,6 @@ function requireButton(parent: ParentNode, selector: string): HTMLButtonElement 
 
 describe('initLocationSearch', () => {
   let container: HTMLElement;
-  const mockCities: GeocodingResult[] = [
-    {
-      id: 1,
-      name: 'Tokyo',
-      country: 'Japan',
-      countryCode: 'JP',
-      latitude: 35.6762,
-      longitude: 139.6503,
-    },
-    {
-      id: 2,
-      name: 'Kyoto',
-      admin1: 'Kyoto',
-      country: 'Japan',
-      countryCode: 'JP',
-      latitude: 35.0116,
-      longitude: 135.7681,
-    },
-  ];
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -123,6 +106,44 @@ describe('initLocationSearch', () => {
     vi.advanceTimersByTime(500);
     expect(mockSearchCities).not.toHaveBeenCalled();
   });
+});
+
+describe('initLocationSearch - selection & keyboard', () => {
+  let container: HTMLElement;
+  const mockCities: GeocodingResult[] = [
+    {
+      id: 1,
+      name: 'Tokyo',
+      country: 'Japan',
+      countryCode: 'JP',
+      latitude: 35.6762,
+      longitude: 139.6503,
+    },
+    {
+      id: 2,
+      name: 'Kyoto',
+      admin1: 'Kyoto',
+      country: 'Japan',
+      countryCode: 'JP',
+      latitude: 35.0116,
+      longitude: 135.7681,
+    },
+  ];
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    const root = document.createElement('div');
+    root.id = 'location-search';
+    document.body.replaceChildren(root);
+    container = root;
+    mockSearchCities.mockReset();
+    mockHandleGeolocation.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('searches cities on debounced input and renders selectable results', async () => {
     const onSelect = vi.fn();
@@ -168,6 +189,25 @@ describe('initLocationSearch', () => {
     items[1]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 
     expect(onSelect).toHaveBeenCalledWith(mockCities[1]);
+  });
+});
+
+describe('initLocationSearch - empty states, errors & geolocation', () => {
+  let container: HTMLElement;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    const root = document.createElement('div');
+    root.id = 'location-search';
+    document.body.replaceChildren(root);
+    container = root;
+    mockSearchCities.mockReset();
+    mockHandleGeolocation.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('renders "No cities found" when search returns empty results', async () => {

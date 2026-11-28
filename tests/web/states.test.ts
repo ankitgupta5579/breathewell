@@ -22,7 +22,7 @@ describe('Step 5: How It Works Section', () => {
     expect(title?.textContent).toBe('Simple steps to cut smog exposure at home');
 
     const cards = container.querySelectorAll('.how-it-works-card');
-    expect(cards.length).toBe(3);
+    expect(cards).toHaveLength(3);
 
     const cardTitles = Array.from(container.querySelectorAll('.how-it-works-card-title')).map(
       (el) => el.textContent,
@@ -35,7 +35,7 @@ describe('Step 5: How It Works Section', () => {
     expect(steps).toEqual(['01', '02', '03']);
 
     const icons = container.querySelectorAll('.how-it-works-icon svg');
-    expect(icons.length).toBe(3);
+    expect(icons).toHaveLength(3);
     for (const icon of icons) {
       expect(icon.getAttribute('aria-hidden')).toBe('true');
     }
@@ -61,10 +61,10 @@ describe('Step 5: Empty State', () => {
 
   it('should clear empty state cleanly', () => {
     renderEmptyState(container);
-    expect(container.children.length).toBe(1);
+    expect(container.children).toHaveLength(1);
 
     clearEmptyState(container);
-    expect(container.children.length).toBe(0);
+    expect(container.children).toHaveLength(0);
   });
 });
 
@@ -124,29 +124,33 @@ describe('Step 5: Error Banner with Retry', () => {
     showError('Failed to fetch', onRetry);
 
     const retryBtn = document.querySelector('.error-retry-btn');
-    expect(retryBtn).not.toBeNull();
+    expect(retryBtn).toBeInstanceOf(HTMLButtonElement);
     expect(retryBtn?.textContent).toBe('Retry');
 
-    (retryBtn as HTMLButtonElement).click();
+    if (retryBtn instanceof HTMLButtonElement) {
+      retryBtn.click();
+    }
     expect(onRetry).toHaveBeenCalledTimes(1);
-    expect(document.getElementById('error-banner')?.children.length).toBe(0);
+    expect(document.getElementById('error-banner')?.children).toHaveLength(0);
   });
 
   it('should dismiss error when close button is clicked', () => {
     showError('Something went wrong');
-    const closeBtn = document.querySelector('.error-close') as HTMLButtonElement;
-    expect(closeBtn).not.toBeNull();
+    const closeBtn = document.querySelector('.error-close');
+    expect(closeBtn).toBeInstanceOf(HTMLButtonElement);
 
-    closeBtn.click();
-    expect(document.getElementById('error-banner')?.children.length).toBe(0);
+    if (closeBtn instanceof HTMLButtonElement) {
+      closeBtn.click();
+    }
+    expect(document.getElementById('error-banner')?.children).toHaveLength(0);
   });
 
   it('should clear error cleanly via clearError()', () => {
     showError('Temporary error');
-    expect(document.getElementById('error-banner')?.children.length).toBe(1);
+    expect(document.getElementById('error-banner')?.children).toHaveLength(1);
 
     clearError();
-    expect(document.getElementById('error-banner')?.children.length).toBe(0);
+    expect(document.getElementById('error-banner')?.children).toHaveLength(0);
   });
 });
 

@@ -51,7 +51,7 @@
 
   /* ── Typography Scale (Inter Variable + System Fallback) ── */
   --font-family:
-    'InterVariable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    'InterVariable', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, helvetica, arial,
     sans-serif;
   --font-size-display-hero: 3.5rem; /* 56px */
   --line-height-display-hero: 1.15; /* 64px */
@@ -60,7 +60,6 @@
   --font-size-headline-lg: 2rem; /* 32px */
   --line-height-headline-lg: 1.25; /* 40px */
   --font-size-headline-md: 1.5rem; /* 24px */
-  --line-height-headline-md: 1.33; /* 32px */
   --font-size-headline-sm: 1.25rem; /* 20px */
   --line-height-headline-sm: 1.4; /* 28px */
   --font-size-title-md: 1rem; /* 16px */
@@ -75,7 +74,6 @@
   --font-size-label-sm: 0.8125rem; /* 13px - enforced minimum */
   --line-height-label-sm: 1.38; /* 18px */
 
-  --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
@@ -110,32 +108,15 @@
   --touch-target-min: 44px;
 
   /* ── Decorative Gradients (Carries no data) ── */
-  --gradient-hero: radial-gradient(
-    100% 100% at 50% 0%,
-    rgba(226, 232, 229, 0.7) 0%,
-    rgba(244, 244, 242, 0.4) 60%,
-    rgba(249, 249, 247, 0) 100%
-  );
   --gradient-mist:
     radial-gradient(ellipse at 85% 15%, rgba(205, 229, 220, 0.45) 0%, rgba(205, 229, 220, 0) 60%),
     radial-gradient(ellipse at 15% 85%, rgba(220, 235, 245, 0.35) 0%, rgba(220, 235, 245, 0) 55%);
 
-  /* ── Aliases for Component Continuity ── */
-  --color-bg: var(--color-canvas);
-  --color-text: var(--color-ink);
-  --color-text-muted: var(--color-ink-muted);
-  --color-primary: var(--color-ink);
-  --color-primary-hover: #333333;
-  --color-focus: var(--color-ink);
-  --color-error: var(--color-status-sensitive-text);
-  --color-error-bg: var(--color-status-sensitive-bg);
-  --color-success: var(--color-status-good-text);
+  /* ── AQI Border Accent Aliases ── */
   --aqi-good: var(--color-status-good-text);
   --aqi-moderate: var(--color-status-moderate-text);
   --aqi-usg: var(--color-status-sensitive-text);
   --aqi-unhealthy: var(--color-status-unhealthy-text);
   --aqi-very-unhealthy: var(--color-status-very-unhealthy-text);
   --aqi-hazardous: var(--color-status-severe-text);
-  --radius: var(--radius-md);
-  --shadow: var(--shadow-ambient);
 }

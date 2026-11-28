@@ -49,8 +49,7 @@ export function buildSelect(
   return group;
 }
 
-/** Options for creating a single pill-style chip input item. */
-export interface ChipItemOptions {
+interface ChipItemOptions {
   /** Form input control type. */
   readonly type: 'checkbox' | 'radio';
   /** Shared form field name. */
@@ -63,12 +62,8 @@ export interface ChipItemOptions {
   readonly checked?: boolean;
 }
 
-/**
- * Builds a single pill-style chip input item with 44px hit area.
- * @param options - Configuration options for the chip input.
- * @returns Configured wrapper element containing the input and label.
- */
-export function createChipItem(options: ChipItemOptions): HTMLElement {
+/** Builds a single pill-style chip input item with 44px hit area. */
+function createChipItem(options: ChipItemOptions): HTMLElement {
   const { type, name, value, display, checked = false } = options;
   const wrapper = createElement('div', 'chip-wrapper');
 

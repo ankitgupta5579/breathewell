@@ -27,27 +27,25 @@
 }
 
 .risk-summary {
-  background: var(--color-surface);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-subtle);
-  padding: var(--space-xl);
   margin-bottom: var(--space-lg);
-  border-left: 6px solid var(--color-border);
 }
 
 .risk-summary.risk-low {
   border-left-color: var(--aqi-good);
 }
+
 .risk-summary.risk-moderate {
   border-left-color: var(--aqi-moderate);
 }
+
 .risk-summary.risk-high {
   border-left-color: var(--aqi-usg);
 }
+
 .risk-summary.risk-very-high {
   border-left-color: var(--aqi-unhealthy);
 }
+
 .risk-summary.risk-critical {
   border-left-color: var(--aqi-hazardous);
 }
@@ -86,11 +84,19 @@
   color: var(--color-status-moderate-text);
 }
 
-.badge-risk-high,
-.badge-risk-very-high,
+.badge-risk-high {
+  background: var(--color-status-unhealthy-bg);
+  color: var(--color-status-unhealthy-text);
+}
+
+.badge-risk-very-high {
+  background: var(--color-status-very-unhealthy-bg);
+  color: var(--color-status-very-unhealthy-text);
+}
+
 .badge-risk-critical {
-  background: var(--color-status-sensitive-bg);
-  color: var(--color-status-sensitive-text);
+  background: var(--color-status-severe-bg);
+  color: var(--color-status-severe-text);
 }
 
 .risk-text {

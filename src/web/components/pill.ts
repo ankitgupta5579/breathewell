@@ -39,17 +39,7 @@ export interface PillOptions {
  * @returns Configured HTMLElement (button if interactive, span otherwise).
  */
 export function createPill(options: PillOptions): HTMLElement {
-  const el = options.interactive
-    ? createElement('button', 'pill', 'pill-interactive')
-    : createElement('span', 'pill');
-
-  if (options.interactive) {
-    if (el instanceof HTMLButtonElement) {
-      el.type = 'button';
-    }
-    el.setAttribute('aria-pressed', options.selected ? 'true' : 'false');
-  }
-
+  const el = createPillRoot(options);
   applyPillVariant(el, options.variant, options.selected);
   addClasses(el, options.className);
   renderPillContent(el, options);
@@ -57,12 +47,21 @@ export function createPill(options: PillOptions): HTMLElement {
   if (options.ariaLabel) {
     el.setAttribute('aria-label', options.ariaLabel);
   }
-
   if (options.onClick) {
     el.addEventListener('click', options.onClick);
   }
-
   return el;
+}
+
+/** Creates either a static span pill or an accessible interactive button pill. */
+function createPillRoot(options: PillOptions): HTMLElement {
+  if (!options.interactive) {
+    return createElement('span', 'pill');
+  }
+  const btn = createElement('button', 'pill', 'pill-interactive');
+  btn.type = 'button';
+  btn.setAttribute('aria-pressed', options.selected ? 'true' : 'false');
+  return btn;
 }
 
 /** Applies variant styling classes to the pill. */

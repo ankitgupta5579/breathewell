@@ -11,15 +11,35 @@
   background: var(--gradient-mist), var(--color-surface);
 }
 
+.card-accent {
+  border-left: 6px solid var(--color-border);
+  box-shadow: var(--shadow-subtle);
+}
+
+.card-interactive {
+  box-shadow: var(--shadow-subtle);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.card-interactive:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-ambient);
+}
+
 .card-pad-sm {
   padding: var(--space-sm);
 }
+
 .card-pad-md {
   padding: var(--space-md);
 }
+
 .card-pad-lg {
   padding: var(--space-lg);
 }
+
 .card-pad-xl {
   padding: var(--space-xl);
 }

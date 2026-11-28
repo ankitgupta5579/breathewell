@@ -1,30 +1,29 @@
 /* ── AQI Display ── */
 
 .aqi-card {
-  background: var(--color-surface);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-subtle);
-  padding: var(--space-xl);
   margin-bottom: var(--space-xl);
-  border-left: 6px solid var(--color-border);
 }
 
 .aqi-card.aqi-good {
   border-left-color: var(--aqi-good);
 }
+
 .aqi-card.aqi-moderate {
   border-left-color: var(--aqi-moderate);
 }
+
 .aqi-card.aqi-usg {
   border-left-color: var(--aqi-usg);
 }
+
 .aqi-card.aqi-unhealthy {
   border-left-color: var(--aqi-unhealthy);
 }
+
 .aqi-card.aqi-very-unhealthy {
   border-left-color: var(--aqi-very-unhealthy);
 }
+
 .aqi-card.aqi-hazardous {
   border-left-color: var(--aqi-hazardous);
 }

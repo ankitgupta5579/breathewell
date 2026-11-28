@@ -71,7 +71,7 @@
 }
 
 .more-details-section[hidden] {
-  display: none !important;
+  display: none;
 }
 
 .submit-section {

@@ -5,7 +5,7 @@
  * with risk summary, medical guidance note, and recommendation cards.
  */
 
-import type { PersonalizedAction, PersonalizedAdvice } from '@shared/types.js';
+import type { PersonalizedAdvice, RecommendedAction } from '@shared/types.js';
 
 import { clearChildren, createElement, getElement, setText, showElement } from '../utils/dom.js';
 
@@ -60,7 +60,10 @@ function renderBasicNotice(): HTMLElement {
 
 /** Renders the risk assessment summary card. */
 function renderRiskCard(riskLevel: string, summary: string): HTMLElement {
-  const card = createCard({ padding: 'xl', className: `risk-summary risk-${riskLevel}` });
+  const card = createCard({
+    padding: 'xl',
+    className: `risk-summary card-accent risk-${riskLevel}`,
+  });
   const header = createElement('div', 'risk-header');
 
   const title = createElement('h3', 'risk-title');
@@ -107,7 +110,7 @@ function createTabPanels(): TabPanelElements {
 }
 
 /** Populates tabpanels with action cards based on category. */
-function populatePanels(panels: TabPanelElements, actions: readonly PersonalizedAction[]): void {
+function populatePanels(panels: TabPanelElements, actions: readonly RecommendedAction[]): void {
   const dailyActions = actions.filter((a) => DAILY_CATEGORIES.has(a.category));
   const indoorActions = actions.filter((a) => a.category === 'indoor-air-hack');
   const cleanActions = actions.filter((a) => a.category === 'sustainable-alternative');
@@ -120,7 +123,7 @@ function populatePanels(panels: TabPanelElements, actions: readonly Personalized
 /** Renders actions into a specific panel or an empty message if none. */
 function renderPanelActions(
   panel: HTMLElement,
-  actions: PersonalizedAction[],
+  actions: RecommendedAction[],
   emptyMsg: string,
 ): void {
   if (actions.length === 0) {

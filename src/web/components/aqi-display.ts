@@ -56,7 +56,7 @@ export function renderAqiDisplay(data: AqiData): void {
   const { category, colorClass } = getAqiDisplay(data.aqi);
   const card = createCard({
     padding: 'xl',
-    className: `aqi-card ${colorClass}`,
+    className: `aqi-card card-accent ${colorClass}`,
     ariaLabel: `Air Quality Index: ${data.aqi}, ${category}`,
   });
 

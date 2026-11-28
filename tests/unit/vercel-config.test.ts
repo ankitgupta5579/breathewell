@@ -6,33 +6,32 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { GEMINI_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/shared/constants.js';
 
-interface VercelHeader {
-  readonly key: string;
-  readonly value: string;
-}
+const vercelHeaderSchema = z.object({
+  key: z.string(),
+  value: z.string(),
+});
 
-interface VercelConfig {
-  readonly outputDirectory: string;
-  readonly buildCommand: string;
-  readonly functions: Record<string, { readonly maxDuration: number }>;
-  readonly rewrites: readonly { readonly source: string; readonly destination: string }[];
-  readonly headers: readonly {
-    readonly source: string;
-    readonly headers: readonly VercelHeader[];
-  }[];
-}
+const vercelConfigSchema = z.object({
+  outputDirectory: z.string(),
+  buildCommand: z.string(),
+  functions: z.record(z.string(), z.object({ maxDuration: z.number() })),
+  rewrites: z.array(z.object({ source: z.string(), destination: z.string() })),
+  headers: z.array(
+    z.object({
+      source: z.string(),
+      headers: z.array(vercelHeaderSchema),
+    }),
+  ),
+});
 
 const ROOT = resolve(import.meta.dirname, '../..');
-
-/** Reads and parses vercel.json from the project root. */
-function readVercelConfig(): VercelConfig {
-  return JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf8')) as VercelConfig;
-}
-
-const config = readVercelConfig();
+const config = vercelConfigSchema.parse(
+  JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf8')),
+);
 
 /** Returns the value of a header applied to all routes, or undefined. */
 function globalHeader(key: string): string | undefined {

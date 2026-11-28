@@ -1,36 +1,61 @@
-/* ── Success Banner ── */
+/* ── Feedback Banners ── */
 
-.success-wrapper {
+.success-wrapper,
+.error-wrapper {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  background: var(--color-status-good-bg);
-  border: 1px solid var(--color-status-good-text);
-  color: var(--color-status-good-text);
   padding: var(--space-md) var(--space-lg);
   border-radius: var(--radius-lg);
-  margin: 0 0 var(--space-xl);
   flex-wrap: wrap;
 }
 
-.success-icon {
+.success-wrapper {
+  background: var(--color-status-good-bg);
+  border: 1px solid var(--color-status-good-text);
+  color: var(--color-status-good-text);
+  margin: 0 0 var(--space-xl);
+}
+
+.error-wrapper {
+  background: var(--color-status-sensitive-bg);
+  border: 1px solid var(--color-status-sensitive-text);
+  color: var(--color-status-sensitive-text);
+  margin: var(--space-md) 0;
+}
+
+.success-icon,
+.error-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.success-icon svg {
+.error-icon {
+  color: var(--color-status-sensitive-text);
+}
+
+.success-icon svg,
+.error-icon svg {
   width: 20px;
   height: 20px;
 }
 
-.success-text {
+.success-text,
+.error-text {
   flex: 1;
   font-size: var(--font-size-body-sm);
-  font-weight: var(--font-weight-semibold);
   margin: 0;
   min-width: 200px;
+}
+
+.success-text {
+  font-weight: var(--font-weight-semibold);
+}
+
+.error-text {
+  font-weight: var(--font-weight-medium);
 }
 
 .success-link {
@@ -49,42 +74,6 @@
 .success-link:hover {
   background: var(--color-status-good-text);
   color: var(--color-surface);
-}
-
-/* ── Error Banner ── */
-
-.error-wrapper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  background: var(--color-status-sensitive-bg);
-  border: 1px solid var(--color-status-sensitive-text);
-  color: var(--color-status-sensitive-text);
-  padding: var(--space-md) var(--space-lg);
-  border-radius: var(--radius-lg);
-  margin: var(--space-md) 0;
-  flex-wrap: wrap;
-}
-
-.error-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--color-status-sensitive-text);
-}
-
-.error-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.error-text {
-  flex: 1;
-  font-size: var(--font-size-body-sm);
-  font-weight: var(--font-weight-medium);
-  margin: 0;
-  min-width: 200px;
 }
 
 .error-retry-btn {
@@ -133,7 +122,7 @@
 }
 
 .advice-panel[hidden] {
-  display: none !important;
+  display: none;
 }
 
 .panel-empty-hint {

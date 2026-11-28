@@ -38,22 +38,9 @@
 }
 
 .how-it-works-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-subtle);
-  padding: var(--space-xl);
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.how-it-works-card:hover {
-  border-color: var(--color-border-hover);
-  box-shadow: var(--shadow-ambient);
 }
 
 .how-it-works-card-top {

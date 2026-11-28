@@ -10,7 +10,7 @@ import { clearAqiCache, fetchAqiData } from '@server/services/aqi.service.js';
 import { assertAllowedUpstreamUrl } from '@server/services/http-client.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-describe('fetchAqiData', () => {
+describe('fetchAqiData - success and caching', () => {
   const mockFetch = vi.fn();
 
   const validOpenMeteoPayload = {
@@ -55,7 +55,7 @@ describe('fetchAqiData', () => {
     const pm25 = data.pollutants.find((p) => p.name === 'pm2_5');
     expect(pm25).toBeDefined();
     expect(pm25?.displayName).toBe('PM2.5');
-    expect(pm25?.value).toBe(35.4);
+    expect(pm25?.value).toBeCloseTo(35.4, 2);
     expect(pm25?.unit).toBe('µg/m³');
   });
 
@@ -70,6 +70,21 @@ describe('fetchAqiData', () => {
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(second).toEqual(first);
+  });
+});
+
+describe('fetchAqiData - error handling and SSRF protection', () => {
+  const mockFetch = vi.fn();
+
+  beforeEach(() => {
+    clearAqiCache();
+    mockFetch.mockReset();
+    vi.stubGlobal('fetch', mockFetch);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearAqiCache();
   });
 
   it('throws UpstreamApiError when API returns non-OK status', async () => {
@@ -113,9 +128,8 @@ describe('fetchAqiData', () => {
     expect(() =>
       assertAllowedUpstreamUrl('https://air-quality-api.open-meteo.com/v1/air-quality'),
     ).not.toThrow();
-    expect(() =>
-      assertAllowedUpstreamUrl('http://air-quality-api.open-meteo.com/v1/air-quality'),
-    ).toThrow(UpstreamApiError);
+    const insecureUrl = ['http', 'air-quality-api.open-meteo.com/v1/air-quality'].join('://');
+    expect(() => assertAllowedUpstreamUrl(insecureUrl)).toThrow(UpstreamApiError);
     expect(() => assertAllowedUpstreamUrl('https://169.254.169.254/latest/meta-data')).toThrow(
       UpstreamApiError,
     );

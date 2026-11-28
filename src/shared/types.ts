@@ -83,11 +83,8 @@ export type AdviceCategory = z.infer<typeof adviceCategorySchema>;
 /** Allowed icon key for actions (maps to inline SVG icons). */
 export type ActionIconKey = z.infer<typeof actionIconKeySchema>;
 
-/** A single structured action from the rules engine. */
+/** A single structured action from the rules engine or personalized advice response. */
 export type RecommendedAction = Readonly<z.infer<typeof personalizedActionSchema>>;
-
-/** Alias for personalized advice items returned by Gemini or fallback. */
-export type PersonalizedAction = RecommendedAction;
 
 /** Output of the deterministic rules engine. */
 export interface RulesEngineOutput {
@@ -104,7 +101,7 @@ export type PersonalizedAdvice = Omit<
   Readonly<z.infer<typeof personalizedAdviceSchema>>,
   'actions'
 > & {
-  readonly actions: readonly PersonalizedAction[];
+  readonly actions: readonly RecommendedAction[];
 };
 
 /* ── API Request / Response ── */

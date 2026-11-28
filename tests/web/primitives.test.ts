@@ -145,7 +145,7 @@ describe('Layout Shell: Navbar and Footer', () => {
     expect(title?.textContent).toBe('BreatheWell');
 
     const links = header.querySelectorAll('a.nav-link');
-    expect(links.length).toBe(3);
+    expect(links).toHaveLength(3);
     const hrefs = Array.from(links).map((l) => l.getAttribute('href'));
     expect(hrefs).toEqual(['#how-it-works', '#planner', '#results']);
 

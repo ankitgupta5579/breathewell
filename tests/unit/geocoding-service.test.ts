@@ -70,6 +70,21 @@ describe('searchCities', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(second).toEqual(first);
   });
+});
+
+describe('searchCities - empty and error cases', () => {
+  const mockFetch = vi.fn();
+
+  beforeEach(() => {
+    clearGeocodingCache();
+    mockFetch.mockReset();
+    vi.stubGlobal('fetch', mockFetch);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearGeocodingCache();
+  });
 
   it('returns empty array when upstream returns no results', async () => {
     mockFetch.mockResolvedValueOnce({

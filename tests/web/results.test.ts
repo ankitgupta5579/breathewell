@@ -112,7 +112,7 @@ describe('Step 4: Real-Time AQI Display and Pollutants Grid', () => {
     );
     expect(names).toEqual(['PM2.5', 'PM10', 'NO₂', 'O₃', 'SO₂', 'CO']);
     const badges = document.querySelectorAll('.pollutant-badge');
-    expect(badges.length).toBe(6);
+    expect(badges).toHaveLength(6);
     expect(badges[0]?.textContent).toBe('Moderate');
     expect(badges[1]?.textContent).toBe('Optimal');
   });
@@ -142,7 +142,7 @@ describe('Step 4: Recommendation Cards and Medical Note', () => {
   });
 });
 
-describe('Step 4: Advice Plan and Tab Filtering', () => {
+describe('Step 4: Advice Plan Rendering', () => {
   beforeEach(() => {
     setupDOM();
     const tabsContainer = document.getElementById('planner-tabs-container');
@@ -159,9 +159,9 @@ describe('Step 4: Advice Plan and Tab Filtering', () => {
     expect(dailyPanel?.hidden).toBe(false);
     expect(indoorPanel?.hidden).toBe(true);
     expect(cleanPanel?.hidden).toBe(true);
-    expect(dailyPanel?.querySelectorAll('.action-card').length).toBe(1);
-    expect(indoorPanel?.querySelectorAll('.action-card').length).toBe(1);
-    expect(cleanPanel?.querySelectorAll('.action-card').length).toBe(1);
+    expect(dailyPanel?.querySelectorAll('.action-card')).toHaveLength(1);
+    expect(indoorPanel?.querySelectorAll('.action-card')).toHaveLength(1);
+    expect(cleanPanel?.querySelectorAll('.action-card')).toHaveLength(1);
   });
 
   it('should filter advice panels when switching tabs', () => {
@@ -190,17 +190,34 @@ describe('Step 4: Advice Plan and Tab Filtering', () => {
     expect(notice).not.toBeNull();
     expect(notice?.textContent).toBe('Showing standard advice (AI personalization unavailable)');
   });
+});
+
+describe('Step 4: Tab Navigation & Pollutant Badges', () => {
+  beforeEach(() => {
+    setupDOM();
+    const tabsContainer = document.getElementById('planner-tabs-container');
+    if (tabsContainer) {
+      initPlannerTabs(tabsContainer);
+    }
+  });
 
   it('supports WAI-ARIA arrow key roving, click handling, and empty panel hints', () => {
     const onTabChange = vi.fn();
-    const tabsContainer = document.getElementById('planner-tabs-container') as HTMLElement;
+    const tabsContainer = document.getElementById('planner-tabs-container');
+    if (!(tabsContainer instanceof HTMLElement)) {
+      throw new Error('planner-tabs-container not found');
+    }
     initPlannerTabs(tabsContainer, onTabChange);
 
     renderAdvicePlan({ ...MOCK_ADVICE, actions: [] });
     expect(document.querySelectorAll('.panel-empty-hint')).toHaveLength(3);
 
-    const tablist = tabsContainer.querySelector('[role="tablist"]') as HTMLElement;
-    const indoorTab = document.getElementById('tab-indoor-air') as HTMLButtonElement;
+    const tablist = tabsContainer.querySelector('[role="tablist"]');
+    const indoorTab = document.getElementById('tab-indoor-air');
+    if (!(tablist instanceof HTMLElement) || !(indoorTab instanceof HTMLButtonElement)) {
+      throw new Error('Tabs DOM elements not found');
+    }
+
     indoorTab.click();
     expect(onTabChange).not.toHaveBeenCalled();
 

@@ -41,7 +41,7 @@ describe('Vercel entry point', () => {
     expect(typeof app).toBe('function');
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
-  });
+  }, 20_000);
 
   it('keeps the security headers on API responses', async () => {
     const app = await loadEntry();

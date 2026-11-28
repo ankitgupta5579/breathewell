@@ -49,8 +49,7 @@ export const openMeteoGeoResponseSchema = z.object({
 
 /* ── Client API Response Schemas ── */
 
-/** US EPA AQI category names. */
-export const AQI_CATEGORIES = [
+const AQI_CATEGORIES = [
   'Good',
   'Moderate',
   'Unhealthy for Sensitive Groups',

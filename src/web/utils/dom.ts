@@ -80,21 +80,11 @@ export function showElement(el: HTMLElement): void {
 }
 
 /**
- * Hides an element by setting the hidden attribute.
- * @param el - Element to hide.
- */
-export function hideElement(el: HTMLElement): void {
-  el.setAttribute('hidden', '');
-}
-
-/**
  * Clears all child nodes from an element.
  * @param el - Element to clear.
  */
 export function clearChildren(el: HTMLElement): void {
-  while (el.firstChild) {
-    el.removeChild(el.firstChild);
-  }
+  el.replaceChildren();
 }
 
 /**

@@ -38,6 +38,12 @@ export function setupHealthConditionsExclusive(form: HTMLFormElement): void {
   });
 }
 
+/** Reads a non-empty string field from FormData with a default fallback. */
+function readFormString(formData: FormData, key: string, fallback: string): string {
+  const raw = formData.get(key);
+  return typeof raw === 'string' && raw.length > 0 ? raw : fallback;
+}
+
 /**
  * Extracts and validates household context fields using {@link userContextSchema}.
  * @param form - Submitted context form element.
@@ -50,8 +56,8 @@ export function parseContextFormData(form: HTMLFormElement): ContextFormParseRes
     healthConditions: formData.getAll('healthConditions'),
     homeType: formData.get('homeType'),
     commuteMode: formData.get('commuteMode'),
-    activityLevel: formData.get('activityLevel') || 'moderate',
-    heatingSource: formData.get('heatingSource') || 'electric',
+    activityLevel: readFormString(formData, 'activityLevel', 'moderate'),
+    heatingSource: readFormString(formData, 'heatingSource', 'electric'),
   });
 
   if (!parsed.success) {

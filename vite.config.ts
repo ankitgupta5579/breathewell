@@ -13,6 +13,14 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: false,
     target: 'es2022',
+    rollupOptions: {
+      onwarn(warning, warn) {
+        if (warning.code === 'INVALID_ANNOTATION' && warning.id?.includes('node_modules/zod')) {
+          return;
+        }
+        warn(warning);
+      },
+    },
   },
   resolve: {
     alias: {

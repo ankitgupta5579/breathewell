@@ -97,6 +97,7 @@
     flex: 1;
     min-width: 0;
   }
+
   .search-input-row .geo-btn {
     margin-top: 0;
     white-space: nowrap;
@@ -104,19 +105,23 @@
   }
 }
 
-.search-input {
-  width: 100%;
+.search-input,
+.geo-btn {
   min-height: 48px;
   height: 48px;
   box-sizing: border-box;
-  padding: 0.625rem 1.25rem;
-  font-size: var(--font-size-title-md);
   font-family: inherit;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-ink);
   transition: all 0.15s ease;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.625rem 1.25rem;
+  font-size: var(--font-size-title-md);
 }
 
 .search-input:focus {
@@ -132,16 +137,7 @@
   padding: 0 var(--space-md);
   font-size: var(--font-size-label-md);
   font-weight: var(--font-weight-medium);
-  font-family: inherit;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
   cursor: pointer;
-  min-height: 48px;
-  height: 48px;
-  box-sizing: border-box;
-  transition: all 0.15s ease;
 }
 
 .geo-btn:hover {
@@ -157,14 +153,14 @@
 
 .search-hint {
   font-size: var(--font-size-label-md);
-  color: var(--color-text-muted);
+  color: var(--color-ink-muted);
   margin-top: var(--space-xs);
 }
 
 .search-results {
   list-style: none;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   margin-top: 0.25rem;
   max-height: 200px;
   overflow-y: auto;
@@ -194,6 +190,6 @@
 .search-no-results,
 .search-error {
   padding: 0.65rem 1rem;
-  color: var(--color-text-muted);
+  color: var(--color-ink-muted);
   font-style: italic;
 }

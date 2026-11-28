@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 
 import express, { type Express } from 'express';
 
+import { loadEnvConfig } from './config/env.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { applySecurityMiddleware } from './middleware/security.js';
 import { requestTimeout } from './middleware/timeout.js';
@@ -59,4 +60,17 @@ export function createApp(config: AppConfig): Express {
   app.use(errorHandler);
 
   return app;
+}
+
+/**
+ * Loads validated environment variables and creates a configured Express application.
+ * @returns Configured Express application instance ready for HTTP or serverless handlers.
+ */
+export function createAppFromEnv(): Express {
+  const env = loadEnvConfig();
+  return createApp({
+    geminiApiKey: env.GEMINI_API_KEY,
+    geminiModel: env.GEMINI_MODEL,
+    allowedOrigins: env.ALLOWED_ORIGINS,
+  });
 }

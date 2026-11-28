@@ -5,7 +5,7 @@
  * description, "Why this helps" rationale, and impact badge.
  */
 
-import type { PersonalizedAction } from '@shared/types.js';
+import type { RecommendedAction } from '@shared/types.js';
 
 import { createElement, setText } from '../utils/dom.js';
 import { getCategoryLabel } from '../utils/formatters.js';
@@ -18,8 +18,8 @@ import { createPill } from './pill.js';
  * Creates a single recommendation card element.
  * @param action - Action data to render.
  */
-export function createRecommendationCard(action: PersonalizedAction): HTMLElement {
-  const card = createCard({ padding: 'xl', className: 'action-card' });
+export function createRecommendationCard(action: RecommendedAction): HTMLElement {
+  const card = createCard({ padding: 'xl', className: 'action-card card-interactive' });
 
   const header = buildCardHeader(action);
   const titleRow = buildTitleRow(action);
@@ -38,7 +38,7 @@ export function createRecommendationCard(action: PersonalizedAction): HTMLElemen
 }
 
 /** Builds the top header row with domain badge and impact pill. */
-function buildCardHeader(action: PersonalizedAction): HTMLElement {
+function buildCardHeader(action: RecommendedAction): HTMLElement {
   const header = createElement('div', 'action-card-header');
 
   const domainBadge = createPill({
@@ -61,7 +61,7 @@ function buildCardHeader(action: PersonalizedAction): HTMLElement {
 }
 
 /** Builds the title row with category/action icon and action title. */
-function buildTitleRow(action: PersonalizedAction): HTMLElement {
+function buildTitleRow(action: RecommendedAction): HTMLElement {
   const titleRow = createElement('div', 'action-title-row');
 
   const actionIcon = createActionIcon(action.icon);
